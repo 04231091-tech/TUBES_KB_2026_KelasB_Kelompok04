@@ -298,36 +298,38 @@ st.sidebar.markdown("""
 # 1. OVERVIEW
 # ==========================================
 if menu == "1. Overview":
+    # 1. BAGIAN ATAS: JUDUL
     st.title("Prediksi Emisi Gas Turbin (CO & NOx)")
-    st.caption("Pendekatan Hybrid: Genetic Algorithm, PSO, Neural Network & Fuzzy Logic")
+    st.caption("Optimasi Fitur dengan Genetic Algorithm, Tuning Neural Network dengan PSO, dan Klasifikasi Fuzzy Logic")
     st.divider()
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("### Informasi Proyek")
-        st.write(
-            "**Topik:** Prediksi emisi karbon monoksida (CO) dan nitrogen oksida (NOx) "
-            "pada pembangkit listrik turbin gas berdasarkan 9 parameter sensor operasional."
-        )
-        st.write(
-            "**Sumber Dataset:** UCI Machine Learning Repository — *Gas Turbine CO and NOx Emission Data Set* "
-            "(digabungkan dari periode 2011–2015)."
-        )
-        st.write(
-            "**Tujuan:** Mengoptimalkan seleksi fitur sensor menggunakan GA, melakukan *tuning hyperparameter* "
-            "Neural Network menggunakan PSO, serta memberikan klasifikasi/keputusan tingkat emisi menggunakan Fuzzy Inference."
-        )
+    # 2. BAGIAN TENGAH ATAS: ANGGOTA KELOMPOK
+    st.subheader("Anggota Kelompok 04")
+    st.markdown(
+        """
+* **Anggota 1:** AZKA BRAMANTYO FATHORIQ ALGIFARI (NIM 04241015)
+* **Anggota 2:** ABDUL KAHFI (NIM 04231001)
+* **Anggota 3:** DAFA VIERI RISKY FITRAH (NIM 04231016)
+* **Anggota 4:** YOGI LAMBANG PRATAMA (NIM 04231091)
+        """
+    )
+    st.divider()
 
-    with col2:
-        st.markdown("### Anggota Kelompok 04")
-        st.markdown(
-            """
-- **Anggota 1:** AZKA BRAMANTYO FATHORIQ ALGIFARI (NIM 04241015)
-- **Anggota 2:** ABDUL KAHFI (NIM 04231001)
-- **Anggota 3:** DAFA VIERI RISKY FITRAH (NIM 04231016)
-- **Anggota 4:** YOGI LAMBANG PRATAMA (NIM 04231091)
-            """
-        )
+    # 3. BAGIAN TENGAH BAWAH: INFORMASI PROYEK
+    st.subheader("Informasi Proyek")
+    st.write(
+        "**Topik:** Prediksi emisi karbon monoksida (CO) dan nitrogen oksida (NOx) "
+        "pada pembangkit listrik turbin gas berdasarkan 9 parameter sensor operasional."
+    )
+    st.write(
+        "**Sumber Dataset:** UCI Machine Learning Repository — *Gas Turbine CO and NOx Emission Data Set* "
+        "(digabungkan dari periode 2011–2015)."
+    )
+    st.write(
+        "**Tujuan:** Memilih fitur sensor terbaik menggunakan Genetic Algorithm (GA), mencari parameter optimal "
+        "Neural Network dengan Particle Swarm Optimization (PSO), serta mengklasifikasikan tingkat risiko emisi memakai Fuzzy Inference."
+    )
+    st.divider()
 
     st.divider()
     st.markdown("### Diagram Alur Sistem")
