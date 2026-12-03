@@ -8,62 +8,49 @@ st.set_page_config(
     layout="wide"
 )
 
-# --- CUSTOM CSS (TEMA DASHBOARD TEAL & CLEAN WHITE) ---
+# --- CUSTOM CSS (TEMA DARK EMERALD / TRADEVISION) ---
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Inter', sans-serif;
     }
 
-    /* Header transparan agar menyatu dengan background */
+    /* Latar belakang utama gelap pekat */
+    [data-testid="stAppViewContainer"],
     [data-testid="stHeader"] {
-        background-color: transparent;
+        background-color: #070E15 !important;
+        color: #E2E8F0 !important;
     }
 
-    /* Latar belakang utama (soft ice blue) */
-    [data-testid="stAppViewContainer"] {
-        background-color: #EBF7FA;
-    }
-
-    /* Kontainer konten utama (kartu putih membulat) */
+    /* Kontainer utama */
     .main .block-container,
     [data-testid="stMainBlockContainer"] {
-        background-color: #FFFFFF;
-        border-radius: 24px;
-        padding: 2.2rem 2.5rem;
-        margin-top: 1.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 8px 24px rgba(29, 154, 142, 0.08);
-        color: #1E293B;
+        background-color: #070E15;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
     }
 
-    /* Pastikan teks di konten utama tetap gelap (aman di Dark/Light Mode) */
-    .main p, .main li, .main span,
-    [data-testid="stMainBlockContainer"] p,
-    [data-testid="stMainBlockContainer"] li {
-        color: #334155;
-    }
-
-    /* Warna judul utama */
-    h1, h2, h3 {
-        color: #1E293B !important;
+    /* Teks umum & Judul terang agar 100% terbaca */
+    h1, h2, h3, h4 {
+        color: #F8FAFC !important;
         font-weight: 700 !important;
     }
+    p, li, span, label {
+        color: #CBD5E1;
+    }
 
-    /* Sidebar hijau teal */
+    /* Sidebar gelap dengan border tipis */
     [data-testid="stSidebar"] {
-        background-color: #1D9A8E;
-        padding-top: 1rem;
+        background-color: #0B141E !important;
+        border-right: 1px solid rgba(0, 229, 176, 0.14);
     }
     [data-testid="stSidebar"] h1,
     [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3,
     [data-testid="stSidebar"] p,
-    [data-testid="stSidebar"] span,
-    [data-testid="stSidebar"] label {
-        color: #FFFFFF !important;
+    [data-testid="stSidebar"] span {
+        color: #94A3B8 !important;
     }
 
     /* Hilangkan bulatan default radio button di sidebar */
@@ -71,56 +58,99 @@ st.markdown("""
         display: none;
     }
 
-    /* Gaya menu navigasi sidebar */
+    /* Item menu sidebar */
     [data-testid="stSidebar"] div[role="radiogroup"] label {
-        padding: 10px 18px;
-        border-radius: 25px;
+        padding: 10px 16px;
+        border-radius: 12px;
         margin-bottom: 6px;
+        border: 1px solid transparent;
         transition: all 0.2s ease;
         cursor: pointer;
     }
     [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-        background-color: rgba(255, 255, 255, 0.15);
+        background-color: rgba(0, 229, 176, 0.08);
+        border: 1px solid rgba(0, 229, 176, 0.2);
     }
 
-    /* Menu aktif menjadi pil putih dengan teks gelap */
+    /* Menu aktif bergaya neon emerald */
     [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-        background-color: #FFFFFF !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        background-color: rgba(0, 229, 176, 0.14) !important;
+        border: 1px solid rgba(0, 229, 176, 0.45) !important;
+        box-shadow: 0 0 12px rgba(0, 229, 176, 0.12);
     }
     [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
-        color: #1E293B !important;
-        font-weight: 700 !important;
+        color: #00E5B0 !important;
+        font-weight: 600 !important;
     }
 
-    /* Kartu Metrik (st.metric) bergaya pastel */
+    /* Kartu Metrik (st.metric) bergaya glass card gelap */
     [data-testid="stMetric"] {
-        background-color: #F0F9FA;
-        padding: 16px 20px;
+        background-color: #0E1A26;
+        padding: 18px 20px;
         border-radius: 16px;
-        border: 1px solid #D6EEF2;
+        border: 1px solid rgba(0, 229, 176, 0.18);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
     [data-testid="stMetricLabel"] p {
-        color: #475569 !important;
-        font-weight: 600;
+        color: #94A3B8 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
     [data-testid="stMetricValue"] {
-        color: #1D9A8E !important;
-        font-weight: 700;
+        color: #F8FAFC !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stMetricDelta"] svg,
+    [data-testid="stMetricDelta"] div {
+        color: #00E5B0 !important;
     }
 
-    /* Tombol bergaya pil teal */
+    /* PERBAIKAN KONTRAS: Kotak st.info, st.warning, st.success (Menu 3, 4, 6, 7, 8) */
+    [data-testid="stAlert"] {
+        background-color: #0E1A26 !important;
+        border: 1px solid rgba(0, 229, 176, 0.28) !important;
+        border-radius: 14px !important;
+        color: #F1F5F9 !important;
+    }
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] li,
+    [data-testid="stAlert"] strong,
+    [data-testid="stAlert"] span {
+        color: #F1F5F9 !important;
+    }
+    [data-testid="stAlert"] code {
+        background-color: rgba(0, 229, 176, 0.15) !important;
+        color: #00E5B0 !important;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+
+    /* Blok st.code */
+    [data-testid="stCodeBlock"], pre {
+        background-color: #0E1A26 !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        border-radius: 12px !important;
+    }
+
+    /* Garis pembatas */
+    hr {
+        border-color: rgba(148, 163, 184, 0.15) !important;
+    }
+
+    /* Tombol bergaya emerald */
     .stButton > button {
-        background-color: #1D9A8E;
-        color: #FFFFFF;
-        border-radius: 20px;
+        background-color: #00E5B0;
+        color: #070E15 !important;
+        border-radius: 10px;
         border: none;
         padding: 0.5rem 1.4rem;
-        font-weight: 600;
+        font-weight: 700;
     }
     .stButton > button:hover {
-        background-color: #157A70;
-        color: #FFFFFF;
+        background-color: #00C497;
+        color: #070E15 !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -133,11 +163,23 @@ def load_data():
 df = load_data()
 
 # --- SIDEBAR NAVIGASI (8 MENU SESUAI PANDUAN) ---
-st.sidebar.title("⚡ Gas Turbine AI")
-st.sidebar.caption("Tugas Besar Kecerdasan Buatan — Kelompok 04")
+st.sidebar.markdown("""
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 4px 16px 4px;">
+    <div style="
+        background: linear-gradient(135deg, #00E5B0, #0EA5E9);
+        width: 34px; height: 34px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; color: #070E15; font-weight: 800;
+    ">⚡</div>
+    <div>
+        <div style="color: #F8FAFC; font-weight: 700; font-size: 17px; line-height: 1.1;">TurbineVision</div>
+        <div style="color: #64748B; font-size: 11px;">Kelompok 04 • AI Dashboard</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 menu = st.sidebar.radio(
-    "Pilih Halaman:",
+    "Navigasi",
     [
         "1. Overview",
         "2. Dataset Explorer",
@@ -147,33 +189,39 @@ menu = st.sidebar.radio(
         "6. Fuzzy Inference",
         "7. Prediction / Simulation",
         "8. Model Comparison"
-    ]
+    ],
+    label_visibility="collapsed"
 )
 
+# Kartu status AI di pojok kiri bawah (gaya TradeVision)
 st.sidebar.markdown("""
 <div style="
-    background-color: rgba(255, 255, 255, 0.14);
-    border-radius: 18px;
+    background: linear-gradient(180deg, #0E1E2B 0%, #09131C 100%);
+    border: 1px solid rgba(0, 229, 176, 0.25);
+    border-radius: 16px;
     padding: 16px;
-    margin-top: 20px;
-    color: white;
+    margin-top: 24px;
 ">
-    <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #FFFFFF;">
-        Progres Minggu 14
+    <div style="color: #00E5B0; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;">
+        ● AI PIPELINE STATUS
     </div>
-    <div style="font-size: 12px; opacity: 0.92; margin-bottom: 12px; line-height: 1.4; color: #FFFFFF;">
-        GA, PSO & 4 Model Pembanding aktif. Menu Fuzzy & Simulasi menyusul di W15.
+    <div style="color: #F8FAFC; font-weight: 700; font-size: 16px; margin-top: 4px; margin-bottom: 8px;">
+        WEEK 14 ACTIVE
+    </div>
+    <div style="color: #94A3B8; font-size: 12px; line-height: 1.5; margin-bottom: 12px;">
+        GA, PSO & 4 Model Pembanding siap diverifikasi. Fuzzy & Simulasi aktif di W15.
     </div>
     <div style="
-        background-color: #FDE068;
-        color: #1E293B;
+        background-color: rgba(0, 229, 176, 0.14);
+        border: 1px solid rgba(0, 229, 176, 0.4);
+        color: #00E5B0;
         text-align: center;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 600;
         font-size: 12px;
     ">
-        Kelompok 04 • ITK
+        ITK • Kelas B • Kel 04
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -183,7 +231,7 @@ st.sidebar.markdown("""
 # ==========================================
 if menu == "1. Overview":
     st.title("Prediksi Emisi Gas Turbin (CO & NOx)")
-    st.subheader("Pendekatan Hybrid: Genetic Algorithm, PSO, Neural Network & Fuzzy Logic")
+    st.caption("Pendekatan Hybrid: Genetic Algorithm, PSO, Neural Network & Fuzzy Logic")
     st.divider()
 
     col1, col2 = st.columns(2)
@@ -338,7 +386,7 @@ elif menu == "4. PSO Optimization":
             "**Konfigurasi PSO:**\n"
             "* Jumlah Partikel: `8`\n"
             "* Jumlah Iterasi: `10`\n"
-            "* Inersia ($w$): `0.7`, Kognitif ($c_1$): `1.5`, Sosial ($c_2$): `1.5`"
+            "* Inersia (w): `0.7`, Kognitif (c1): `1.5`, Sosial (c2): `1.5`"
         )
 
     st.subheader("2. Hyperparameter Terbaik Hasil PSO")
