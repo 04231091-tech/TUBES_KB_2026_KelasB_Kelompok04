@@ -172,11 +172,50 @@ elif menu == "3. GA Optimization":
     st.dataframe(df_seeds, use_container_width=True, hide_index=True)
 
 # ==========================================
-# 4. PSO OPTIMIZATION (W14 - PLACEHOLDER)
+# 4. PSO OPTIMIZATION (W14)
 # ==========================================
 elif menu == "4. PSO Optimization":
     st.title("Particle Swarm Optimization (PSO) — Tuning Hyperparameter")
-    st.warning("🚧 **Tahap Pengembangan (Minggu 14):** Halaman ini akan menampilkan *search space*, kurva *gbest*, dan *hyperparameter* Neural Network terbaik hasil optimasi PSO.")
+    st.write(
+        "Optimasi *hyperparameter* Neural Network (jumlah neuron, *learning rate*, dan *batch size*) "
+        "menggunakan algoritma PSO dengan evaluasi pada *Validation Set* (Seed 91)."
+    )
+
+    st.subheader("1. Search Space & Parameter PSO")
+    col_s1, col_s2 = st.columns(2)
+    with col_s1:
+        st.info(
+            "**Search Space Hyperparameter:**\n"
+            "* Neuron Layer 1: `32 – 128`\n"
+            "* Neuron Layer 2: `16 – 64`\n"
+            "* Learning Rate: `0.0005 – 0.0100`\n"
+            "* Batch Size: `32 – 128`"
+        )
+    with col_s2:
+        st.info(
+            "**Konfigurasi PSO:**\n"
+            "* Jumlah Partikel: `8`\n"
+            "* Jumlah Iterasi: `10`\n"
+            "* Inersia ($w$): `0.7`, Kognitif ($c_1$): `1.5`, Sosial ($c_2$): `1.5`"
+        )
+
+    st.subheader("2. Hyperparameter Terbaik Hasil PSO")
+    df_pso_params = pd.DataFrame({
+        "Skenario Model": ["PSO + NN (9 Fitur)", "GA + PSO + NN (7 Fitur)"],
+        "Neuron Layer 1": [110, 65],
+        "Neuron Layer 2": [47, 36],
+        "Learning Rate": [0.00305, 0.00679],
+        "Batch Size": [117, 89]
+    })
+    st.dataframe(df_pso_params, use_container_width=True, hide_index=True)
+
+    st.divider()
+    st.subheader("3. Kurva Konvergensi gbest PSO")
+    st.image(
+        "W14_PSO_TUNING_KEL4/pso_convergence.png",
+        caption="Kurva Konvergensi Best Validation MSE (gbest) per Iterasi",
+        use_container_width=True
+    )
 
 # ==========================================
 # 5. NEURAL NETWORK (W12)
@@ -224,28 +263,37 @@ elif menu == "7. Prediction / Simulation":
     st.warning("🚧 **Tahap Pengembangan (Minggu 15–16):** Halaman ini akan menyediakan input manual sensor / unggah CSV untuk menjalankan *inference* Neural Network dan menghasilkan keputusan Fuzzy secara *live*.")
 
 # ==========================================
-# 8. MODEL COMPARISON (W13 -> W16)
+# 8. MODEL COMPARISON (4 MODEL LENGKAP)
 # ==========================================
 elif menu == "8. Model Comparison":
-    st.title("Perbandingan Performa Model")
-    st.write("Perbandingan bertahap seluruh skenario model (**Baseline NN vs GA+NN** aktif; **PSO+NN** dan **GA+PSO+NN** akan ditambahkan pada Minggu 14).")
+    st.title("Perbandingan Performa 4 Model")
+    st.write(
+        "Perbandingan eksperimental seluruh konfigurasi wajib: "
+        "**Baseline NN**, **GA + NN**, **PSO + NN**, dan **GA + PSO + NN** pada *Test Set* yang sama."
+    )
 
     df_comp = pd.DataFrame({
         "Model": [
             "Baseline NN (9 Fitur)",
             "GA + NN (7 Fitur)",
-            "PSO + NN (Minggu 14)",
-            "GA + PSO + NN (Minggu 14)"
+            "PSO + NN (9 Fitur)",
+            "GA + PSO + NN (7 Fitur)"
         ],
-        "Jumlah Fitur": ["9", "7", "-", "-"],
-        "Waktu Latih (detik)": ["90.62", "85.55", "-", "-"],
-        "Val Loss (MSE)": ["0.1697", "0.1740", "-", "-"],
-        "CO RMSE": ["1.1451", "1.1369", "-", "-"],
-        "CO R²": ["0.7588", "0.7623", "-", "-"],
-        "NOx RMSE": ["4.1992", "4.5756", "-", "-"],
-        "NOx R²": ["0.8669", "0.8420", "-", "-"]
+        "Jumlah Fitur": [9, 7, 9, 7],
+        "Waktu Latih (detik)": [90.62, 85.55, 26.72, 28.37],
+        "Val Loss (MSE)": [0.1697, 0.1740, 0.1989, 0.2085],
+        "CO RMSE": [1.1451, 1.1369, 1.0042, 1.0319],
+        "CO R²": [0.7588, 0.7623, 0.7885, 0.7766],
+        "NOx RMSE": [4.1992, 4.5756, 4.2815, 4.4321],
+        "NOx R²": [0.8669, 0.8420, 0.8610, 0.8511]
     })
     st.dataframe(df_comp, use_container_width=True, hide_index=True)
+
+    st.success(
+        "**Kesimpulan Sementara:** Model **PSO + NN (9 Fitur)** menghasilkan performa terbaik untuk prediksi CO "
+        "(RMSE terendah `1.0042`, R² tertinggi `0.7885`) sekaligus memangkas waktu pelatihan hingga **70% lebih cepat** "
+        "dibandingkan Baseline NN. Sementara **GA + PSO + NN (7 Fitur)** menawarkan keseimbangan efisiensi sensor dan kecepatan latih."
+    )
 
     st.divider()
     st.subheader("Visualisasi Perbandingan: Baseline NN vs GA + NN")
@@ -253,4 +301,5 @@ elif menu == "8. Model Comparison":
         "W13_GA_FEATURE_SELECTION_KEL4/ga_vs_baseline.png",
         caption="Perbandingan Akurasi (R²) & Waktu Pelatihan: Baseline NN vs GA+NN",
         use_container_width=True
+    )
     )
