@@ -212,7 +212,7 @@ elif menu == "4. PSO Optimization":
     st.divider()
     st.subheader("3. Kurva Konvergensi gbest PSO")
     st.image(
-        "W14_PSO_TUNING_KEL4/pso_convergence.png",
+        "W14_PSO_TUNING_KEL/pso_convergence.png",
         caption="Kurva Konvergensi Best Validation MSE (gbest) per Iterasi",
         use_container_width=True
     )
