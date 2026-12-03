@@ -65,8 +65,8 @@ def load_inference_artifacts():
     model_pso    = tf.keras.models.load_model("W14_PSO_TUNING_KEL/pso_nn_model.h5", compile=False)
     model_ga_pso = tf.keras.models.load_model("W14_PSO_TUNING_KEL/ga_pso_nn_model.h5", compile=False)
     sc_all = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_X_all.pkl")
-    sc_ga  = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_X_ga.pkl")
-    sc_y   = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_y.pkl")
+    sc_ga  = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_X_ga (2).pkl")
+    sc_y   = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_y (1).pkl")
     return model_pso, model_ga_pso, sc_all, sc_ga, sc_y
 
 # Konfigurasi Halaman
