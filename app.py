@@ -302,4 +302,4 @@ elif menu == "8. Model Comparison":
         caption="Perbandingan Akurasi (R²) & Waktu Pelatihan: Baseline NN vs GA+NN",
         use_container_width=True
     )
-    )
+    
