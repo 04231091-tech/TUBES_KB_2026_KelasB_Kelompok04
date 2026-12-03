@@ -8,6 +8,123 @@ st.set_page_config(
     layout="wide"
 )
 
+# --- CUSTOM CSS (TEMA DASHBOARD TEAL & CLEAN WHITE) ---
+st.markdown("""
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Header transparan agar menyatu dengan background */
+    [data-testid="stHeader"] {
+        background-color: transparent;
+    }
+
+    /* Latar belakang utama (soft ice blue) */
+    [data-testid="stAppViewContainer"] {
+        background-color: #EBF7FA;
+    }
+
+    /* Kontainer konten utama (kartu putih membulat) */
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        background-color: #FFFFFF;
+        border-radius: 24px;
+        padding: 2.2rem 2.5rem;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 24px rgba(29, 154, 142, 0.08);
+        color: #1E293B;
+    }
+
+    /* Pastikan teks di konten utama tetap gelap (aman di Dark/Light Mode) */
+    .main p, .main li, .main span,
+    [data-testid="stMainBlockContainer"] p,
+    [data-testid="stMainBlockContainer"] li {
+        color: #334155;
+    }
+
+    /* Warna judul utama */
+    h1, h2, h3 {
+        color: #1E293B !important;
+        font-weight: 700 !important;
+    }
+
+    /* Sidebar hijau teal */
+    [data-testid="stSidebar"] {
+        background-color: #1D9A8E;
+        padding-top: 1rem;
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label {
+        color: #FFFFFF !important;
+    }
+
+    /* Hilangkan bulatan default radio button di sidebar */
+    [data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+        display: none;
+    }
+
+    /* Gaya menu navigasi sidebar */
+    [data-testid="stSidebar"] div[role="radiogroup"] label {
+        padding: 10px 18px;
+        border-radius: 25px;
+        margin-bottom: 6px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Menu aktif menjadi pil putih dengan teks gelap */
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background-color: #FFFFFF !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+        color: #1E293B !important;
+        font-weight: 700 !important;
+    }
+
+    /* Kartu Metrik (st.metric) bergaya pastel */
+    [data-testid="stMetric"] {
+        background-color: #F0F9FA;
+        padding: 16px 20px;
+        border-radius: 16px;
+        border: 1px solid #D6EEF2;
+    }
+    [data-testid="stMetricLabel"] p {
+        color: #475569 !important;
+        font-weight: 600;
+    }
+    [data-testid="stMetricValue"] {
+        color: #1D9A8E !important;
+        font-weight: 700;
+    }
+
+    /* Tombol bergaya pil teal */
+    .stButton > button {
+        background-color: #1D9A8E;
+        color: #FFFFFF;
+        border-radius: 20px;
+        border: none;
+        padding: 0.5rem 1.4rem;
+        font-weight: 600;
+    }
+    .stButton > button:hover {
+        background-color: #157A70;
+        color: #FFFFFF;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # Load Dataset (dengan cache agar ringan)
 @st.cache_data
 def load_data():
@@ -16,7 +133,7 @@ def load_data():
 df = load_data()
 
 # --- SIDEBAR NAVIGASI (8 MENU SESUAI PANDUAN) ---
-st.sidebar.title("Navigasi Dashboard")
+st.sidebar.title("⚡ Gas Turbine AI")
 st.sidebar.caption("Tugas Besar Kecerdasan Buatan — Kelompok 04")
 
 menu = st.sidebar.radio(
@@ -33,8 +150,33 @@ menu = st.sidebar.radio(
     ]
 )
 
-st.sidebar.divider()
-st.sidebar.info("Status Progres: **Minggu 13 (GA Selesai)**\n\nMenu 4, 6, dan 7 akan diisi bertahap pada Minggu 14–16.")
+st.sidebar.markdown("""
+<div style="
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 16px;
+    margin-top: 20px;
+    color: white;
+">
+    <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #FFFFFF;">
+        Progres Minggu 14
+    </div>
+    <div style="font-size: 12px; opacity: 0.92; margin-bottom: 12px; line-height: 1.4; color: #FFFFFF;">
+        GA, PSO & 4 Model Pembanding aktif. Menu Fuzzy & Simulasi menyusul di W15.
+    </div>
+    <div style="
+        background-color: #FDE068;
+        color: #1E293B;
+        text-align: center;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 12px;
+    ">
+        Kelompok 04 • ITK
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 # ==========================================
 # 1. OVERVIEW
@@ -64,10 +206,10 @@ if menu == "1. Overview":
         st.markdown("### Anggota Kelompok 04")
         st.markdown(
             """
-            * **Anggota 1:** AZKA BRAMANTYO FATHORIQ ALGIFARI NIM 04241015
-            * **Anggota 2:** ABDUL KAHFI NIM 04231001
-            * **Anggota 3:** DAFA VIERI RISKY FITRAH NIM 04231016
-            * **Anggota 4:** YOGI LAMBANG PRATAMA NIM 04231091
+- **Anggota 1:** AZKA BRAMANTYO FATHORIQ ALGIFARI (NIM 04241015)
+- **Anggota 2:** ABDUL KAHFI (NIM 04231001)
+- **Anggota 3:** DAFA VIERI RISKY FITRAH (NIM 04231016)
+- **Anggota 4:** YOGI LAMBANG PRATAMA (NIM 04231091)
             """
         )
 
@@ -85,7 +227,7 @@ if menu == "1. Overview":
 # ==========================================
 elif menu == "2. Dataset Explorer":
     st.title("Dataset Explorer (Progres Minggu 12)")
-    
+
     c1, c2, c3 = st.columns(3)
     c1.metric("Jumlah Baris (Sampel)", f"{df.shape[0]:,}")
     c2.metric("Jumlah Kolom", df.shape[1])
@@ -127,7 +269,7 @@ elif menu == "2. Dataset Explorer":
 # ==========================================
 elif menu == "3. GA Optimization":
     st.title("Genetic Algorithm (GA) Feature Selection (Progres Minggu 13)")
-    
+
     st.markdown("### 1. Representasi Kromosom & Fungsi Fitness")
     col_info1, col_info2 = st.columns(2)
     with col_info1:
@@ -302,4 +444,3 @@ elif menu == "8. Model Comparison":
         caption="Perbandingan Akurasi (R²) & Waktu Pelatihan: Baseline NN vs GA+NN",
         use_container_width=True
     )
-    
