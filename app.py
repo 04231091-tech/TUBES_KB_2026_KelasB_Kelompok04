@@ -64,10 +64,10 @@ if menu == "1. Overview":
         st.markdown("### Anggota Kelompok 04")
         st.markdown(
             """
-            * **Anggota 1:** [Isi Nama] (NIM ...15)
-            * **Anggota 2:** [Isi Nama] (NIM ...01)
-            * **Anggota 3:** [Isi Nama] (NIM ...16)
-            * **Anggota 4:** [Isi Nama] (NIM ...91)
+            * **Anggota 1:** AZKA BRAMANTYO FATHORIQ ALGIFARI NIM 04241015
+            * **Anggota 2:** ABDUL KAHFI NIM 04231001
+            * **Anggota 3:** DAFA VIERI RISKY FITRAH NIM 04231016
+            * **Anggota 4:** YOGI LAMBANG PRATAMA NIM 04231091
             """
         )
 
