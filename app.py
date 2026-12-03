@@ -1,5 +1,73 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
+import joblib
+import tensorflow as tf
+
+# --- FUNGSI FUZZY INFERENCE (MAMDANI) ---
+def trapmf(x, a, b, c, d):
+    return np.maximum(0, np.minimum(np.minimum((x - a) / (b - a + 1e-9), 1.0), (d - x) / (d - c + 1e-9)))
+
+def trimf(x, a, b, c):
+    return np.maximum(0, np.minimum((x - a) / (b - a + 1e-9), (c - x) / (c - b + 1e-9)))
+
+def fuzzy_emission_decision(co_val, nox_val):
+    x_risk = np.linspace(0, 100, 300)
+    risk_aman    = trapmf(x_risk, 0, 0, 25, 45)
+    risk_waspada = trimf(x_risk, 35, 55, 75)
+    risk_bahaya  = trapmf(x_risk, 65, 80, 100, 100)
+
+    co  = np.clip(co_val, 0, 15)
+    nox = np.clip(nox_val, 30, 120)
+
+    mu_co = {
+        'Rendah': float(trapmf(co, 0, 0, 1.5, 3.5)),
+        'Sedang': float(trimf(co, 2.0, 4.5, 7.5)),
+        'Tinggi': float(trapmf(co, 6.0, 8.5, 15, 15))
+    }
+    mu_nox = {
+        'Rendah': float(trapmf(nox, 30, 30, 55, 70)),
+        'Sedang': float(trimf(nox, 60, 75, 90)),
+        'Tinggi': float(trapmf(nox, 80, 95, 120, 120))
+    }
+
+    alpha_aman = max(
+        min(mu_co['Rendah'], mu_nox['Rendah']),
+        min(mu_co['Rendah'], mu_nox['Sedang']),
+        min(mu_co['Sedang'], mu_nox['Rendah'])
+    )
+    alpha_waspada = max(
+        min(mu_co['Rendah'], mu_nox['Tinggi']),
+        min(mu_co['Sedang'], mu_nox['Sedang']),
+        min(mu_co['Tinggi'], mu_nox['Rendah'])
+    )
+    alpha_bahaya = max(
+        min(mu_co['Sedang'], mu_nox['Tinggi']),
+        min(mu_co['Tinggi'], mu_nox['Sedang']),
+        min(mu_co['Tinggi'], mu_nox['Tinggi'])
+    )
+
+    agg = np.fmax(
+        np.fmin(alpha_aman, risk_aman),
+        np.fmax(np.fmin(alpha_waspada, risk_waspada), np.fmin(alpha_bahaya, risk_bahaya))
+    )
+    skor = float(np.sum(x_risk * agg) / (np.sum(agg) + 1e-9))
+
+    if skor < 40:
+        return round(skor, 2), "AMAN (Normal)", "Operasi turbin optimal. Pertahankan parameter saat ini."
+    elif skor < 70:
+        return round(skor, 2), "WASPADA (Perlu Tuning)", "Emisi meningkat. Periksa rasio udara-bahan bakar & suhu TIT."
+    else:
+        return round(skor, 2), "BAHAYA (Kritis)", "Emisi melampaui batas aman! Lakukan koreksi beban & inspeksi segera."
+
+@st.cache_resource
+def load_inference_artifacts():
+    model_pso    = tf.keras.models.load_model("W14_PSO_TUNING_KEL/pso_nn_model.h5", compile=False)
+    model_ga_pso = tf.keras.models.load_model("W14_PSO_TUNING_KEL/ga_pso_nn_model.h5", compile=False)
+    sc_all = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_X_all.pkl")
+    sc_ga  = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_X_ga.pkl")
+    sc_y   = joblib.load("W15_FUZZY_INTEGRATION_KEL4/scaler_y.pkl")
+    return model_pso, model_ga_pso, sc_all, sc_ga, sc_y
 
 # Konfigurasi Halaman
 st.set_page_config(
@@ -439,19 +507,121 @@ elif menu == "5. Neural Network":
     )
 
 # ==========================================
-# 6. FUZZY INFERENCE (W15 - PLACEHOLDER)
+# 6. FUZZY INFERENCE (W15)
 # ==========================================
 elif menu == "6. Fuzzy Inference":
-    st.title("Fuzzy Inference System (FIS)")
-    st.warning("🚧 **Tahap Pengembangan (Minggu 15):** Halaman ini akan menampilkan *membership function plots*, *rule base*, output defuzzifikasi, dan penjelasan keputusan tingkat emisi.")
+    st.title("Fuzzy Inference System (FIS — Mamdani)")
+    st.write(
+        "Lapisan pengambilan keputusan berbasis logika fuzzy Mamdani untuk mengonversi hasil prediksi "
+        "emisi **CO** dan **NOx** menjadi **Indeks Risiko Emisi (0–100)** dan rekomendasi operasional."
+    )
+
+    st.subheader("1. Membership Function Plots")
+    st.image(
+        "W15_FUZZY_INTEGRATION_KEL4/fuzzy_membership.png",
+        caption="Fungsi Keanggotaan Input (CO, NOx) dan Output (Indeks Risiko Emisi)",
+        use_container_width=True
+    )
+
+    st.divider()
+    st.subheader("2. Rule Base (9 Aturan Mamdani)")
+    df_rules = pd.DataFrame({
+        "Rule": [f"R{i}" for i in range(1, 10)],
+        "CO": ["Rendah", "Rendah", "Rendah", "Sedang", "Sedang", "Sedang", "Tinggi", "Tinggi", "Tinggi"],
+        "NOx": ["Rendah", "Sedang", "Tinggi", "Rendah", "Sedang", "Tinggi", "Rendah", "Sedang", "Tinggi"],
+        "Keputusan Risiko": ["Aman", "Aman", "Waspada", "Aman", "Waspada", "Bahaya", "Waspada", "Bahaya", "Bahaya"]
+    })
+    st.dataframe(df_rules, use_container_width=True, hide_index=True)
+
+    st.divider()
+    st.subheader("3. Validasi Konsistensi Rule & Skenario Ekstrem")
+    df_uji = pd.DataFrame({
+        "Skenario": [
+            "Skenario 1: Sangat Rendah (Ekstrem Aman)",
+            "Skenario 2: Normal Operasi",
+            "Skenario 3: CO Sedang, NOx Sedang",
+            "Skenario 4: CO Rendah, NOx Ekstrem Tinggi",
+            "Skenario 5: CO Ekstrem Tinggi, NOx Tinggi"
+        ],
+        "CO (mg/m³)": [0.5, 1.8, 4.5, 1.0, 12.0],
+        "NOx (mg/m³)": [45.0, 65.0, 75.0, 110.0, 105.0],
+        "Skor Risiko": [18.06, 20.96, 55.00, 55.00, 85.82],
+        "Keputusan Fuzzy": ["AMAN (Normal)", "AMAN (Normal)", "WASPADA (Perlu Tuning)", "WASPADA (Perlu Tuning)", "BAHAYA (Kritis)"]
+    })
+    st.dataframe(df_uji, use_container_width=True, hide_index=True)
 
 # ==========================================
-# 7. PREDICTION / SIMULATION (W16 - PLACEHOLDER)
+# 7. PREDICTION / SIMULATION (LIVE INFERENCE)
 # ==========================================
 elif menu == "7. Prediction / Simulation":
     st.title("Simulasi & Prediksi Emisi Real-Time")
-    st.warning("🚧 **Tahap Pengembangan (Minggu 15–16):** Halaman ini akan menyediakan input manual sensor / unggah CSV untuk menjalankan *inference* Neural Network dan menghasilkan keputusan Fuzzy secara *live*.")
+    st.write("Pipeline *end-to-end*: **Input Sensor → Prediksi Neural Network → Keputusan Fuzzy Mamdani**.")
 
+    model_pso, model_ga_pso, sc_all, sc_ga, sc_y = load_inference_artifacts()
+
+    pilihan_model = st.selectbox(
+        "Pilih Model Inference:",
+        ["PSO + NN (9 Fitur — Akurasi CO Terbaik)", "GA + PSO + NN (7 Fitur — Efisiensi Sensor)"]
+    )
+
+    tab_manual, tab_csv = st.tabs(["Input Manual Sensor", "Unggah File CSV (Batch)"])
+
+    with tab_manual:
+        c1, c2, c3 = st.columns(3)
+        AT   = c1.number_input("AT (Ambient Temp, °C)", value=float(df['AT'].mean()))
+        AP   = c2.number_input("AP (Ambient Pressure, mbar)", value=float(df['AP'].mean()))
+        AH   = c3.number_input("AH (Ambient Humidity, %)", value=float(df['AH'].mean()))
+        AFDP = c1.number_input("AFDP (Air Filter Diff Press)", value=float(df['AFDP'].mean()))
+        GTEP = c2.number_input("GTEP (Gas Turbine Exhaust Press)", value=float(df['GTEP'].mean()))
+        TIT  = c3.number_input("TIT (Turbine Inlet Temp, °C)", value=float(df['TIT'].mean()))
+        TAT  = c1.number_input("TAT (Turbine After Temp, °C)", value=float(df['TAT'].mean()))
+        TEY  = c2.number_input("TEY (Turbine Energy Yield)", value=float(df['TEY'].mean()))
+        CDP  = c3.number_input("CDP (Compressor Discharge Press)", value=float(df['CDP'].mean()))
+
+        if st.button("Jalankan Prediksi & Keputusan Fuzzy"):
+            if "9 Fitur" in pilihan_model:
+                X_in = sc_all.transform([[AT, AP, AH, AFDP, GTEP, TIT, TAT, TEY, CDP]])
+                pred_s = model_pso.predict(X_in, verbose=0)
+            else:
+                X_in = sc_ga.transform([[AT, AP, AH, AFDP, GTEP, TIT, TAT]])
+                pred_s = model_ga_pso.predict(X_in, verbose=0)
+
+            pred = sc_y.inverse_transform(pred_s)[0]
+            co_pred, nox_pred = float(pred[0]), float(pred[1])
+            skor, status, rek = fuzzy_emission_decision(co_pred, nox_pred)
+
+            st.divider()
+            r1, r2, r3 = st.columns(3)
+            r1.metric("Prediksi CO", f"{co_pred:.2f} mg/m³")
+            r2.metric("Prediksi NOx", f"{nox_pred:.2f} mg/m³")
+            r3.metric("Skor Risiko Fuzzy", f"{skor} / 100")
+
+            if "AMAN" in status:
+                st.success(f"**Keputusan Fuzzy: {status}** — {rek}")
+            elif "WASPADA" in status:
+                st.warning(f"**Keputusan Fuzzy: {status}** — {rek}")
+            else:
+                st.error(f"**Keputusan Fuzzy: {status}** — {rek}")
+
+    with tab_csv:
+        st.write("Unggah file CSV yang memiliki kolom sensor (`AT, AP, AH, AFDP, GTEP, TIT, TAT, TEY, CDP`).")
+        uploaded = st.file_uploader("Pilih file CSV", type=["csv"])
+        if uploaded is not None:
+            df_in = pd.read_csv(uploaded)
+            if "9 Fitur" in pilihan_model:
+                cols = ['AT', 'AP', 'AH', 'AFDP', 'GTEP', 'TIT', 'TAT', 'TEY', 'CDP']
+                pred_s = model_pso.predict(sc_all.transform(df_in[cols].values), verbose=0)
+            else:
+                cols = ['AT', 'AP', 'AH', 'AFDP', 'GTEP', 'TIT', 'TAT']
+                pred_s = model_ga_pso.predict(sc_ga.transform(df_in[cols].values), verbose=0)
+
+            preds = sc_y.inverse_transform(pred_s)
+            df_in["Pred_CO"] = np.round(preds[:, 0], 2)
+            df_in["Pred_NOx"] = np.round(preds[:, 1], 2)
+            fuzzy_res = [fuzzy_emission_decision(c, n) for c, n in zip(preds[:, 0], preds[:, 1])]
+            df_in["Skor_Risiko"] = [r[0] for r in fuzzy_res]
+            df_in["Keputusan_Fuzzy"] = [r[1] for r in fuzzy_res]
+            st.dataframe(df_in.head(50), use_container_width=True)
 # ==========================================
 # 8. MODEL COMPARISON (4 MODEL LENGKAP)
 # ==========================================
