@@ -88,7 +88,7 @@ st.markdown("""
     /* Latar belakang utama gelap pekat */
     [data-testid="stAppViewContainer"],
     [data-testid="stHeader"] {
-        background-color: #070E15 !important;
+        background-color: #e20000 !important;
         color: #E2E8F0 !important;
     }
 
